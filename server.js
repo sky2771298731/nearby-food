@@ -273,6 +273,23 @@ async function searchAmap({ lat, lng, radius, keyword, city }) {
   return parseAmapPois(json);
 }
 
+// 地名解析（无 key 时按城市/商圈搜）：OSM Nominatim 免费接口，缓存 1 天
+const geocodeCache = new Map();
+async function geocodePlace(place) {
+  const key = place.trim().toLowerCase();
+  const cached = geocodeCache.get(key);
+  if (cached && Date.now() - cached.at < 24 * 60 * 60 * 1000) return cached.value;
+  const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=zh-CN&q='
+    + encodeURIComponent(place);
+  const json = await fetchJson(url, { headers: { 'User-Agent': USER_AGENT } }, 15000);
+  const hit = Array.isArray(json) && json[0];
+  const value = hit ? { lat: Number(hit.lat), lng: Number(hit.lon), displayName: str(hit.display_name) } : null;
+  if (value && (!Number.isFinite(value.lat) || !Number.isFinite(value.lng))) return null;
+  geocodeCache.set(key, { at: Date.now(), value });
+  if (geocodeCache.size > 200) geocodeCache.clear();
+  return value;
+}
+
 // Overpass 结果缓存 10 分钟，减轻公共接口压力
 const overpassCache = new Map();
 async function searchOverpass({ lat, lng, radius, keyword }) {
@@ -694,15 +711,24 @@ const server = http.createServer(async (req, res) => {
         const pois = await searchAmap({ lat, lng, radius, keyword, city });
         return sendJson(res, 200, { source: 'amap', count: pois.length, pois });
       }
-      // 无 key：Overpass 只能按坐标查
-      if (lat == null || lng == null) {
-        return sendJson(res, 400, {
-          error: '当前未配置高德 AMAP_KEY，只能按定位坐标查附近（OpenStreetMap）。请点「定位找附近」；按城市搜索需要先在部署环境配置 AMAP_KEY。',
-          code: 'need_location',
-        });
+      // 无 key：有坐标直接查；只有城市/商圈时先用 Nominatim 解析成坐标再查
+      let centerLat = lat;
+      let centerLng = lng;
+      let centerLabel = '';
+      if (centerLat == null || centerLng == null) {
+        if (!city) {
+          return sendJson(res, 400, { error: '请输入城市/商圈（如：广州棠东），或点「定位找附近」' });
+        }
+        const geo = await geocodePlace(city);
+        if (!geo) {
+          return sendJson(res, 404, { error: `没找到「${city}」这个地方，换个写法试试，如：广州棠东、广州天河` });
+        }
+        centerLat = geo.lat;
+        centerLng = geo.lng;
+        centerLabel = geo.displayName;
       }
-      const pois = await searchOverpass({ lat, lng, radius, keyword });
-      return sendJson(res, 200, { source: 'osm', count: pois.length, pois });
+      const pois = await searchOverpass({ lat: centerLat, lng: centerLng, radius, keyword });
+      return sendJson(res, 200, { source: 'osm', count: pois.length, pois, centerLabel });
     }
 
     if (pathname === '/api/xhs' && req.method === 'GET') {

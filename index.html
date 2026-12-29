@@ -67,12 +67,12 @@
 <main>
   <section class="panel">
     <div class="row">
-      <button id="locateBtn">📍 定位找附近</button>
-      <input type="text" id="cityInput" placeholder="或输入城市/商圈，如：杭州西湖">
-      <button class="secondary" id="cityBtn">按城市搜</button>
+      <input type="text" id="keywordInput" placeholder="想吃什么 / 店名，如：火锅、粤陈记（可空）">
+      <button id="searchBtn">🔍 搜索</button>
     </div>
     <div class="row" style="margin-top:10px">
-      <input type="text" id="keywordInput" placeholder="想吃什么？如：火锅（可空）">
+      <button class="secondary" id="locateBtn">📍 定位找附近</button>
+      <input type="text" id="cityInput" placeholder="城市/商圈，如：广州棠东（空着默认棠东）">
     </div>
     <div class="chips" id="cuisineChips"></div>
     <div class="label">范围</div>
@@ -99,13 +99,20 @@
     <div class="sub" id="budgetNote" style="margin-top:6px"></div>
   </section>
 
+  <section id="xhsSection" hidden>
+    <h2 style="font-size:18px;margin:14px 0 4px">📕 小红书推荐</h2>
+    <div class="sub" style="margin-bottom:10px">从小红书公开笔记里整理出的店，注明原笔记，点「看原笔记」跳回小红书。不是实时数据，去之前确认还营业。</div>
+    <div id="xhsList"></div>
+    <div id="xhsNotes"></div>
+  </section>
+
   <section id="seedSection" hidden>
-    <h2 style="font-size:18px;margin:14px 0 4px">⭐ 精选推荐</h2>
-    <div class="sub" style="margin-bottom:10px">由 Muse 搜索美团/大众点评/小红书公开页面后人工整理，注明来源与整理日期，不是实时数据。</div>
+    <h2 style="font-size:18px;margin:14px 0 4px">⭐ 精选推荐（大众点评/美团等）</h2>
+    <div class="sub" style="margin-bottom:10px">由 Muse 搜索大众点评/美团等公开页面后人工整理，注明来源与整理日期，不是实时数据。</div>
     <div id="seedList"></div>
   </section>
 
-  <div id="status">点「定位找附近」，或输入城市/商圈开始找吃的。</div>
+  <div id="status">输入想吃的点「🔍 搜索」，或点「定位找附近」。</div>
   <section id="results"></section>
 </main>
 <footer>
@@ -119,7 +126,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   lat: null, lng: null, city: '',
   cuisine: '', radius: 3000, pois: [], searched: false,
-  xhsConfigured: false,
+  xhsConfigured: false, seed: [],
 };
 const CUISINES = ['火锅', '烧烤', '日料', '粤菜', '川菜', '咖啡', '甜品', '小吃'];
 const RADII = [[1000, '1km'], [3000, '3km'], [5000, '5km']];
@@ -208,8 +215,7 @@ async function doSearch() {
   } else if (state.city) {
     params.set('city', state.city);
   } else {
-    setStatus('请先定位，或输入城市/商圈再搜索。', true);
-    return;
+    params.set('city', '广州棠东');
   }
   setStatus('正在找附近好吃的…');
   try {
@@ -456,29 +462,26 @@ $('locateBtn').onclick = () => {
     { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
   );
 };
-$('cityBtn').onclick = () => {
+/* 直接搜索：关键词同时筛精选/小红书推荐，并按城市（空着默认广州棠东）或已定位坐标搜附近店 */
+function directSearch() {
   const city = $('cityInput').value.trim();
-  if (!city) { setStatus('请先输入城市或商圈，如：杭州西湖', true); return; }
-  state.city = city;
-  state.lat = null; state.lng = null;
+  if (city) { state.city = city; state.lat = null; state.lng = null; }
+  filterSeed($('keywordInput').value.trim());
   doSearch();
-};
-$('cityInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('cityBtn').click(); });
-$('keywordInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && state.searched) doSearch(); });
+  $('status').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+$('searchBtn').onclick = directSearch;
+$('cityInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') directSearch(); });
+$('keywordInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') directSearch(); });
 $('budgetSel').onchange = () => { if (state.searched) render(); };
 $('sortSel').onchange = () => { if (state.searched) render(); };
 
-/* 精选推荐种子数据：为空时不显示区块 */
-async function loadSeed() {
-  try {
-    const res = await fetchWithRetry('/api/seed');
-    const data = await res.json();
-    const seed = data.seed || [];
-    if (!seed.length) return;
-    $('seedSection').hidden = false;
-    $('seedList').innerHTML = seed.map((s) => `
+/* 精选/小红书推荐种子数据：小红书来源单独成区，其余进精选区 */
+function seedCard(s) {
+  const isXhs = (s.sourcePlatform || '').includes('小红书');
+  return `
       <article class="card">
-        <h2>${esc(s.name)}</h2>
+        <h2>${isXhs ? '📕 ' : ''}${esc(s.name)}</h2>
         <div class="meta">
           ${s.cuisine ? `<span>${esc(s.cuisine)}</span>` : ''}
           ${s.cost != null ? `<span>人均约 ¥${s.cost}</span>` : ''}
@@ -486,11 +489,49 @@ async function loadSeed() {
         </div>
         ${s.reason ? `<div class="reason">推荐理由：${esc(s.reason)}</div>` : ''}
         ${(s.excerpts || []).map((e) => `<div class="comment">“${esc(e.text)}”${e.source ? ` <span class="who">—— ${esc(e.source)}</span>` : ''}</div>`).join('')}
-        <div class="addr">来源：${esc(s.sourcePlatform || '公开页面整理')}${s.curatedAt ? ` · 整理于 ${esc(s.curatedAt)}` : ''}${s.sourceUrl ? ` · <a href="${esc(s.sourceUrl)}" target="_blank" rel="noopener noreferrer">查看来源</a>` : ''}</div>
+        <div class="addr">来源：${esc(s.sourcePlatform || '公开页面整理')}${s.curatedAt ? ` · 整理于 ${esc(s.curatedAt)}` : ''}${s.sourceUrl ? ` · <a href="${esc(s.sourceUrl)}" target="_blank" rel="noopener noreferrer">${isXhs ? '看原笔记' : '查看来源'}</a>` : ''}</div>
         <div class="links">
           ${externalLinks({ name: s.name, city: s.city }).map(([label, href]) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`).join('')}
         </div>
-      </article>`).join('');
+      </article>`;
+}
+/* 只看到标题、正文拿不到的小红书笔记：给搜索入口，不编内容 */
+const XHS_NOTE_ENTRIES = [
+  ['棠东好吃平价美食小店推荐（真心无广）', '345 赞'],
+  ['棠下！我的本命食堂！！', '110 赞'],
+  ['吃货求推荐棠东棠下好吃的', '求推荐帖，评论区有本地人回复'],
+  ['求棠东附近有没有干净好吃的推荐呀', '求推荐帖'],
+];
+function renderSeed(list) {
+  const xhs = list.filter((s) => (s.sourcePlatform || '').includes('小红书'));
+  const rest = list.filter((s) => !(s.sourcePlatform || '').includes('小红书'));
+  $('xhsSection').hidden = !xhs.length;
+  $('xhsList').innerHTML = xhs.map(seedCard).join('');
+  $('xhsNotes').innerHTML = xhs.length ? `
+    <div class="card">
+      <h2>📕 更多小红书笔记入口</h2>
+      <div class="addr">下面几篇只在公开索引里看到标题，正文要到小红书里看，点标题去搜：</div>
+      <div class="links">
+        ${XHS_NOTE_ENTRIES.map(([title, note]) => `<a href="https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(title)}&source=web_explore_feed" target="_blank" rel="noopener noreferrer">${esc(title)}（${esc(note)}）</a>`).join('')}
+      </div>
+    </div>` : '';
+  $('seedSection').hidden = !rest.length;
+  $('seedList').innerHTML = rest.map(seedCard).join('');
+}
+function filterSeed(keyword) {
+  if (!state.seed.length) return;
+  if (!keyword) { renderSeed(state.seed); return; }
+  const hit = state.seed.filter((s) =>
+    [s.name, s.cuisine, s.district, s.reason].filter(Boolean).join(' ').includes(keyword));
+  renderSeed(hit.length ? hit : state.seed);
+}
+async function loadSeed() {
+  try {
+    const res = await fetchWithRetry('/api/seed');
+    const data = await res.json();
+    state.seed = data.seed || [];
+    if (!state.seed.length) return;
+    renderSeed(state.seed);
   } catch { /* 精选加载失败不影响主功能 */ }
 }
 
