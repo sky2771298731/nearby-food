@@ -246,7 +246,18 @@ function sortedFiltered() {
       : '';
   if (budget && hasCost) list = list.filter((p) => p.cost == null || p.cost <= budget);
   const sort = $('sortSel').value;
+  const kw = $('keywordInput').value.trim();
+  const drinkKw = /咖啡|奶茶|茶饮|甜品/.test(kw);
+  const quality = (p) => {
+    let q = 0;
+    if (p.typeFull === 'restaurant') q += 40;
+    if (p.typeFull === 'cafe' && !drinkKw) q -= 60;
+    if (/茶百道|丘大叔|蜜雪冰城|瑞幸|星巴克|奈雪|喜茶|古茗|沪上阿姨|霸王茶姬|一点点|CoCo|书亦/.test(p.name) && !drinkKw) q -= 60;
+    if ((p.tags || []).some((t) => /奶茶|咖啡|茶饮/.test(t)) && !drinkKw) q -= 40;
+    return q;
+  };
   const score = (p) =>
+    quality(p) +
     (p.rating != null ? p.rating * 20 : 60) -
     (p.distance != null ? p.distance / 150 : 10) -
     (p.cost != null ? p.cost / 15 : 0);
@@ -267,14 +278,16 @@ function render() {
     box.innerHTML = '';
     return;
   }
-  setStatus(`找到 ${list.length} 家店（点开每家可看/写本站评论，外链可看大众点评/美团/小红书真实评价）`);
+  const live = list.filter((p) => p.source === 'openrice').length;
+  setStatus(`实时搜到 ${list.length} 家店${live ? `（前 ${live} 家为 OpenRice 实时结果，带人均和招牌菜）` : ''}，外链可看大众点评/美团/小红书真实评价`);
   box.innerHTML = list.map((p) => `
     <article class="card" data-poi="${esc(p.id)}">
       <h2>${esc(p.name)}</h2>
       <div class="meta">
         ${p.type ? `<span>${esc(p.type)}</span>` : ''}
         ${p.rating != null ? `<span class="rating">★ ${p.rating}</span>` : ''}
-        ${p.cost != null ? `<span>人均 ¥${p.cost}</span>` : ''}
+        ${p.costLabel ? `<span>人均 ${esc(p.costLabel)}</span>` : p.cost != null ? `<span>人均 ¥${p.cost}</span>` : ''}
+        ${p.sourceLabel ? `<span>⚡${esc(p.sourceLabel)}</span>` : ''}
         ${p.distance != null ? `<span>📍 ${fmtDistance(p.distance)}</span>` : ''}
         ${p.tel ? `<span>☎ ${esc(p.tel)}</span>` : ''}
       </div>
@@ -284,6 +297,7 @@ function render() {
       ${p.photos && p.photos.length ? `<div class="photos">${p.photos.map((u) => `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" alt="">`).join('')}</div>` : ''}
       <div class="reason">推荐理由：${esc(p.reason)}<small>根据评分/距离/人均/特色菜等字段按固定规则生成，不是用户评价原文</small></div>
       <div class="links">
+        ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">OpenRice 看详情</a>` : ''}
         ${externalLinks(p).map(([label, href]) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`).join('')}
         <a href="#" class="toggle-comments" data-id="${esc(p.id)}">本站评论 <span class="ccount"></span></a>
         ${state.xhsConfigured ? `<a href="#" class="toggle-xhs" data-shop="${esc(p.name)}" data-city="${esc(p.city || state.city || '')}">📕 小红书口碑</a>` : ''}
@@ -484,6 +498,8 @@ function seedCard(s) {
         <h2>${isXhs ? '📕 ' : ''}${esc(s.name)}</h2>
         <div class="meta">
           ${s.cuisine ? `<span>${esc(s.cuisine)}</span>` : ''}
+          ${s.rating != null ? `<span class="rating">★ ${s.rating}</span>` : ''}
+          ${s.reviews ? `<span>💬 ${esc(s.reviews)}</span>` : ''}
           ${s.cost != null ? `<span>人均约 ¥${s.cost}</span>` : ''}
           <span>${esc([s.city, s.district].filter(Boolean).join(' '))}</span>
         </div>

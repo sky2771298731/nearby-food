@@ -223,6 +223,95 @@ function filterByKeyword(pois, keyword) {
   });
 }
 
+/* ---------------- OpenRice 开饭喇实时搜索解析 ----------------
+ * 点搜索时实时查 OpenRice 广州站公开搜索页（服务端渲染 HTML），
+ * 解析店名/地址/菜系/人均区间/招牌菜/照片。结果缓存 30 分钟减轻对方压力。
+ * 美团/大众点评/小红书无公开实时接口且服务器直抓被拦，不抓取。 */
+function stripTags(s) {
+  return String(s || '')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function parseOpenRice(htmlText) {
+  const sections = String(htmlText || '').split('poi-list-cell-wrapper').slice(1);
+  const pois = [];
+  for (const sec of sections) {
+    const nameM = sec.match(/class="poi-name[^"]*">([\s\S]*?)<\/div>/);
+    const name = nameM ? stripTags(nameM[1]) : '';
+    if (!name) continue;
+    const linkM = sec.match(/href="(\/zh-cn\/guangzhou\/r-[^"]+?)"[^>]*class="poi-list-cell-desktop-right-link-overlay"/)
+      || sec.match(/href="(\/zh-cn\/guangzhou\/r-[^"]+?)"/);
+    const url = linkM ? 'https://www.openrice.com.cn' + linkM[1].replace(/\/photos\/all\/?$/, '/') : '';
+    const idM = url.match(/-r(\d+)\/?$/);
+    const addrM = sec.match(/<\/section><div>\s*([^<]{4,80}?)\s*<\/div><div class="poi-list-cell-line-info">/);
+    const lineM = sec.match(/poi-list-cell-line-info">([\s\S]*?)<\/div>/);
+    const lineParts = lineM ? stripTags(lineM[1]).split('|').map((x) => x.trim()).filter(Boolean) : [];
+    const costLabel = lineParts.find((x) => x.includes('¥')) || '';
+    const costNums = costLabel.match(/\d+/g);
+    const cost = costNums ? Math.round(costNums.reduce((a, b) => a + Number(b), 0) / costNums.length) : null;
+    const cuisine = lineParts.filter((x) => !x.includes('¥') && !/营业中|休息中/.test(x)).slice(1).join(' / ');
+    const district = lineParts.filter((x) => !x.includes('¥') && !/营业中|休息中/.test(x))[0] || '';
+    const tags = [...sec.matchAll(/class="desktop-poi-tag">([\s\S]*?)<\/span>/g)]
+      .map((m) => stripTags(m[1])).filter(Boolean).slice(0, 8);
+    const photoM = sec.match(/<img src="(https:\/\/cdn2\.orstatic\.com\.cn\/[^"]+)"/);
+    const poi = {
+      id: 'openrice-' + (idM ? idM[1] : name),
+      name,
+      type: cuisine || '餐厅',
+      typeFull: 'restaurant',
+      address: addrM ? stripTags(addrM[1]) : '',
+      city: '广州',
+      district,
+      lng: null, lat: null, distance: null,
+      rating: null,
+      cost,
+      costLabel,
+      tags,
+      photos: photoM ? [photoM[1]] : [],
+      tel: '',
+      openingHours: /营业中/.test(sec) ? '营业中（OpenRice 实时状态）' : '',
+      source: 'openrice',
+      sourceLabel: 'OpenRice 实时搜索',
+      url,
+    };
+    poi.reason = tags.length
+      ? `OpenRice 实时搜到，招牌/热门菜：${tags.slice(0, 4).join('、')}${costLabel ? `，人均 ${costLabel}` : ''}`
+      : 'OpenRice 实时搜到的附近餐厅';
+    pois.push(poi);
+    if (pois.length >= 30) break;
+  }
+  return pois;
+}
+const openRiceCache = new Map();
+async function searchOpenRice(query) {
+  const key = query.trim().toLowerCase();
+  const cached = openRiceCache.get(key);
+  if (cached && Date.now() - cached.at < 30 * 60 * 1000) return cached.pois;
+  const url = 'https://www.openrice.com.cn/zh-cn/guangzhou/restaurants?what=' + encodeURIComponent(query);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36',
+        'Accept-Language': 'zh-CN,zh;q=0.9',
+      },
+      signal: ctrl.signal,
+    });
+    if (!res.ok) throw new Error(`OpenRice HTTP ${res.status}`);
+    const pois = parseOpenRice(await res.text());
+    openRiceCache.set(key, { at: Date.now(), pois });
+    if (openRiceCache.size > 100) openRiceCache.clear();
+    return pois;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /* ---------------- 上游请求（带超时） ---------------- */
 async function fetchJson(url, options, timeoutMs) {
   const ctrl = new AbortController();
@@ -636,6 +725,8 @@ function parseSeed(data) {
         district: str(s.district),
         cuisine: str(s.cuisine),
         cost: num(s.cost),
+        rating: num(s.rating),
+        reviews: str(s.reviews).slice(0, 60),
         reason: str(s.reason),
         excerpts,
         sourcePlatform: str(s.sourcePlatform),
@@ -727,8 +818,23 @@ const server = http.createServer(async (req, res) => {
         centerLng = geo.lng;
         centerLabel = geo.displayName;
       }
-      const pois = await searchOverpass({ lat: centerLat, lng: centerLng, radius, keyword });
-      return sendJson(res, 200, { source: 'osm', count: pois.length, pois, centerLabel });
+      const osmPois = await searchOverpass({ lat: centerLat, lng: centerLng, radius, keyword });
+      // 广州一带再实时查 OpenRice（真实饭店+人均+招牌菜），排在地图 POI 前面
+      let livePois = [];
+      const areaText = city || '广州棠东';
+      if (/广州|棠东|棠下|车陂|天河|东圃|三溪|员村|黄埔|越秀|海珠|白云|番禺|荔湾/.test(areaText)) {
+        try {
+          const q = [areaText.replace(/^广州/, ''), keyword].filter(Boolean).join(' ');
+          livePois = await searchOpenRice(q || '棠东');
+        } catch { livePois = []; }
+      }
+      const seen = new Set(livePois.map((p) => p.name.replace(/[\s()（）·]/g, '')));
+      const pois = [...livePois, ...osmPois.filter((p) => !seen.has(p.name.replace(/[\s()（）·]/g, '')))];
+      return sendJson(res, 200, {
+        source: livePois.length ? 'openrice+osm' : 'osm',
+        count: pois.length, liveCount: livePois.length, pois, centerLabel,
+        fetchedAt: new Date().toISOString(),
+      });
     }
 
     if (pathname === '/api/xhs' && req.method === 'GET') {
