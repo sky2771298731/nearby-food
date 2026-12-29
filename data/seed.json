@@ -18,7 +18,8 @@
   ],
   "sourcePlatform": "大众点评/豆瓣",
   "sourceUrl": "https://www.dianping.com/shop/G921ayYgZw22RBvF/photos",
-  "curatedAt": "2026-12-29"
+  "curatedAt": "2026-12-29",
+  "reviews": "大众点评2024必吃榜"
  },
  {
   "name": "聚鲜邨铁锅炖·东北烧烤（棠东店）",
@@ -35,7 +36,8 @@
   ],
   "sourcePlatform": "大众点评",
   "sourceUrl": "https://m.dianping.com/shop/1519769936?msource=applemaps",
-  "curatedAt": "2026-12-29"
+  "curatedAt": "2026-12-29",
+  "reviews": "网友推荐383条 · 手工花卷518人推荐"
  },
  {
   "name": "小螺大作·螺蛳火锅（棠东店）",
@@ -52,7 +54,8 @@
   ],
   "sourcePlatform": "大众点评",
   "sourceUrl": "https://m.dianping.com/shop/1889708380",
-  "curatedAt": "2026-12-29"
+  "curatedAt": "2026-12-29",
+  "reviews": "田螺鸭脚猪脚煲327人推荐"
  },
  {
   "name": "烧嘢食堂·广州大排档（棠东店）",
@@ -86,7 +89,8 @@
   ],
   "sourcePlatform": "大众点评",
   "sourceUrl": "http://m.dianping.com/shop/99096291?msource=applemaps",
-  "curatedAt": "2026-12-29"
+  "curatedAt": "2026-12-29",
+  "reviews": "冰豆浆40人推荐"
  },
  {
   "name": "皇子菠萝（棠东店）",
@@ -103,7 +107,8 @@
   ],
   "sourcePlatform": "大众点评",
   "sourceUrl": "http://m.dianping.com/shop/1697801524?msource=applemaps",
-  "curatedAt": "2026-12-29"
+  "curatedAt": "2026-12-29",
+  "reviews": "芒果冰淇淋菠萝包99人推荐"
  },
  {
   "name": "海南陵水酸粉（棠东社区店）",
@@ -256,6 +261,259 @@
   ],
   "sourcePlatform": "小红书",
   "sourceUrl": "https://www.xiaohongshu.com/explore/68cb6b76000000001201e8e2",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "河南老家·北方人的家宴（东方国际店）",
+  "city": "广州",
+  "district": "天河区棠下/车陂 · 黄埔大道中299号东方国际商业广场4层",
+  "cuisine": "河南菜/北方菜",
+  "cost": 70,
+  "reviews": "广州烧饼人气榜TOP1 · 宫廷烧饼5198人推荐",
+  "reason": "大众点评广州烧饼人气榜第一，宫廷烧饼5198人推荐，胡辣汤、羊杂汤、老烩面，棠下河南村背景的代表店。",
+  "excerpts": [
+   {
+    "text": "宫廷烧饼 5198人推荐",
+    "source": "大众点评榜单"
+   }
+  ],
+  "sourcePlatform": "大众点评",
+  "sourceUrl": "https://m.dianping.com/dishes/list/c4d10027213?notitlebar=1",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "大鸽饭（棠下旗舰店）",
+  "city": "广州",
+  "district": "天河区棠下 · 涌西路69号天辉商业大厦1楼",
+  "cuisine": "粤菜/乳鸽",
+  "cost": 102,
+  "rating": 4.7,
+  "reviews": "携程548条点评 · 2025米其林必比登推介",
+  "reason": "棠下本地最强店之一，招牌大鸽饭、盐焗鸽、红烧乳鸽，548条点评加米其林必比登双背书。",
+  "excerpts": [
+   {
+    "text": "2025广州米其林指南必比登推介",
+    "source": "凤凰网报道"
+   }
+  ],
+  "sourcePlatform": "携程/米其林",
+  "sourceUrl": "https://you.ctrip.com/food/guangzhou152/5350987-dianping95131794.html",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "榄山院子",
+  "city": "广州",
+  "district": "天河区车陂/东圃",
+  "cuisine": "粤菜",
+  "cost": 137,
+  "rating": 4.6,
+  "reviews": "车陂/东圃热门榜第1 · 到店2万+ · 烧鹅1143人推荐",
+  "reason": "商圈热门榜第一，港式深井灌汤烧鹅1143人推荐、桶皇鸡861人、玻璃香茅乳鸽628人，请客档粤菜。",
+  "excerpts": [
+   {
+    "text": "港式深井灌汤烧鹅 1143人推荐",
+    "source": "大众点评商户页"
+   }
+  ],
+  "sourcePlatform": "大众点评",
+  "sourceUrl": "http://m.dianping.com/shop/1519990804?msource=applemaps",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "海龙阁酒楼·37年老字号粤菜（东圃分店）",
+  "city": "广州",
+  "district": "天河区车陂/东圃",
+  "cuisine": "粤菜",
+  "cost": 71,
+  "rating": 4.3,
+  "reviews": "到店6894 · 红烧鸽450人推荐 · 烧鹅448人",
+  "reason": "37年老字号，红烧鸽、烧鹅、盐插大虾、白切鸡多道数百人推荐，人均71可控。",
+  "excerpts": [
+   {
+    "text": "红烧鸽 450人推荐、烧鹅 448人推荐",
+    "source": "大众点评商户页"
+   }
+  ],
+  "sourcePlatform": "大众点评",
+  "sourceUrl": "https://m.dianping.com/shop/5405574?msource=applemaps",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "潮发牛肉火锅（棠东店）",
+  "city": "广州",
+  "district": "天河区棠东",
+  "cuisine": "潮汕牛肉火锅",
+  "cost": 90,
+  "reviews": "2026冬至棠东店等位近200桌（南方网走访）",
+  "reason": "棠东正当红的牛肉火锅，吊龙、三花趾、匙仁、鲜牛丸，冬至当晚等位近200桌。",
+  "excerpts": [
+   {
+    "text": "棠东店当晚等位近200桌",
+    "source": "南方网2026冬至走访"
+   }
+  ],
+  "sourcePlatform": "南方网",
+  "sourceUrl": "https://news.southcn.com/node_54a44f01a2/562830c661.shtml",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "蒸武门·广式茶点（黄村店）",
+  "city": "广州",
+  "district": "天河区车陂/东圃 · 黄村",
+  "cuisine": "广式茶点",
+  "cost": null,
+  "reviews": "虾饺皇230人推荐 · 蒸排骨222人 · 蒸凤爪203人",
+  "reason": "茶点单品推荐人数在这一带最高一档，虾饺皇、蒜香蒸排骨、豉汁蒸凤爪。",
+  "excerpts": [
+   {
+    "text": "蒸武虾饺皇 230人推荐",
+    "source": "大众点评商户页"
+   }
+  ],
+  "sourcePlatform": "大众点评",
+  "sourceUrl": "http://m.dianping.com/shop/1519917086?msource=applemaps",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "粤顺粤德·16年粤菜品牌（东圃店）",
+  "city": "广州",
+  "district": "天河区车陂/东圃",
+  "cuisine": "粤菜/茶点",
+  "cost": null,
+  "reviews": "网友推荐363道 · 虾饺皇80人推荐",
+  "reason": "16年粤菜品牌，茶点加正菜，虾饺皇、蒸凤爪、拆鱼羹、脆皮烧鹅。",
+  "excerpts": [
+   {
+    "text": "粤顺虾饺皇 80人推荐",
+    "source": "大众点评商户页"
+   }
+  ],
+  "sourcePlatform": "大众点评",
+  "sourceUrl": "http://m.dianping.com/shop/27348567?msource=applemaps",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "海门鱼仔·潮汕味（东圃店）",
+  "city": "广州",
+  "district": "天河区车陂/东圃",
+  "cuisine": "潮汕菜",
+  "cost": null,
+  "reviews": "网友推荐767道 · 凉拌花甲24人推荐",
+  "reason": "这一带少有的潮汕正餐，凉拌花甲、卤水拼盘、香煎蚝仔烙、椒盐九肚鱼。",
+  "excerpts": [
+   {
+    "text": "网友推荐菜767道",
+    "source": "大众点评商户页"
+   }
+  ],
+  "sourcePlatform": "大众点评",
+  "sourceUrl": "https://m.dianping.com/shop/14903968?msource=applemaps",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "靓仔强·柳州酸辣火锅（天河首店）",
+  "city": "广州",
+  "district": "天河区棠下",
+  "cuisine": "柳州酸辣火锅",
+  "cost": null,
+  "reviews": "网友推荐250道 · 酸辣锅底36人推荐",
+  "reason": "棠下特色火锅，酸辣锅底、鲜吊龙、牛肚、酸笋炒带皮鸭脚、果酱烧烤。",
+  "excerpts": [
+   {
+    "text": "酸辣锅底 36人推荐",
+    "source": "大众点评商户页"
+   }
+  ],
+  "sourcePlatform": "大众点评",
+  "sourceUrl": "http://m.dianping.com/shop/1882055977?msource=applemaps",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "友串湖南鲜货烧烤·衡东土菜（广州首店）",
+  "city": "广州",
+  "district": "天河区车陂/东圃",
+  "cuisine": "湖南烧烤/衡东土菜",
+  "cost": null,
+  "reviews": "衡东油饼48人推荐 · 炭烤鲜牛肉串26人",
+  "reason": "烧烤类单菜推荐靠前，现炸衡东油饼、炭烤鲜牛肉串、招牌口味虾、蒜蓉罗氏虾。",
+  "excerpts": [
+   {
+    "text": "现炸衡东油饼 48人推荐",
+    "source": "大众点评商户页"
+   }
+  ],
+  "sourcePlatform": "大众点评",
+  "sourceUrl": "http://m.dianping.com/shop/1987882262?msource=applemaps",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "银记肠粉店（棠德南路店）",
+  "city": "广州",
+  "district": "天河区棠下 · 棠德南路",
+  "cuisine": "肠粉/粥粉小吃",
+  "cost": null,
+  "reviews": "网友推荐105道 · 一品艇仔粥28人推荐",
+  "reason": "广州老牌肠粉连锁棠下店，一品艇仔粥、鸡蛋猪肉肠，早餐宵夜刚需。",
+  "excerpts": [
+   {
+    "text": "一品艇仔粥 28人推荐",
+    "source": "大众点评商户页"
+   }
+  ],
+  "sourcePlatform": "大众点评",
+  "sourceUrl": "http://m.dianping.com/shop/1961287997?msource=applemaps",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "夜猫子串串香",
+  "city": "广州",
+  "district": "天河区棠下",
+  "cuisine": "串串香/宵夜",
+  "cost": null,
+  "reviews": "大众点评广州串串人气榜TOP14",
+  "reason": "全广州串串榜前14的棠下宵夜店，荤素自选串串，牛肉香菜/金针菇/紫苏。",
+  "excerpts": [
+   {
+    "text": "广州串串人气商户排行 TOP14",
+    "source": "大众点评榜单"
+   }
+  ],
+  "sourcePlatform": "大众点评",
+  "sourceUrl": "https://m.dianping.com/dishes/list/c4d10000008?notitlebar=1",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "三代老廣·粤菜小馆（美林天地店）",
+  "city": "广州",
+  "district": "天河区三溪 · 美林天地黄埔大道663号3F",
+  "cuisine": "粤菜",
+  "cost": null,
+  "reason": "小红书笔记《天河的！！座无虚席的粤菜馆》推荐，百年豉油鸡、焦糖果木黑叉烧、西洋菜煲陈肾。",
+  "excerpts": [
+   {
+    "text": "已经列入N刷清单啦",
+    "source": "小红书笔记"
+   }
+  ],
+  "sourcePlatform": "小红书",
+  "sourceUrl": "https://www.xiaohongshu.com/explore/69141020000000000301f1df",
+  "curatedAt": "2026-12-29"
+ },
+ {
+  "name": "南海渔村·江景八号（十二生肖食博馆）",
+  "city": "广州",
+  "district": "天河区金融城 · 天财大厦四楼",
+  "cuisine": "粤菜/海鲜酒楼",
+  "cost": null,
+  "reason": "小红书笔记推荐的江景海鲜餐，蜜桔焦糖鹅肝、珍珠龙趸现捞现蒸、蜜汁黑豚肉叉烧，请客聚餐档。",
+  "excerpts": [
+   {
+    "text": "江景真的视野很好",
+    "source": "小红书笔记（2025-11）"
+   }
+  ],
+  "sourcePlatform": "小红书",
+  "sourceUrl": "https://www.xiaohongshu.com/explore/69147c80000000000703a205",
   "curatedAt": "2026-12-29"
  }
 ]
