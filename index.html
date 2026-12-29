@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>附近美食推荐</title>
+<style>
+  :root { --bg:#fff8f2; --card:#fff; --text:#2b2118; --muted:#8a7a6d; --accent:#e8590c; --accent2:#fff1e6; --border:#f0e2d6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:20px 16px 8px; max-width:720px; margin:0 auto; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:13px; line-height:1.6; }
+  main { max-width:720px; margin:0 auto; padding:8px 16px 48px; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:12px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button { font:inherit; cursor:pointer; border:none; border-radius:999px; padding:10px 18px; background:var(--accent); color:#fff; font-weight:600; }
+  button.secondary { background:var(--accent2); color:var(--accent); }
+  button:disabled { opacity:.55; cursor:default; }
+  input, select, textarea { font:inherit; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--text); }
+  input[type=text] { flex:1; min-width:120px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .chip { padding:6px 14px; border-radius:999px; border:1px solid var(--border); background:#fff; font-size:14px; cursor:pointer; }
+  .chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .label { font-size:13px; color:var(--muted); margin:12px 0 6px; }
+  #status { font-size:14px; color:var(--muted); padding:10px 2px; line-height:1.6; }
+  #status.error { color:#c92a2a; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:12px; }
+  .card h2 { font-size:18px; margin:0 0 6px; }
+  .meta { display:flex; gap:10px; flex-wrap:wrap; font-size:14px; color:var(--muted); }
+  .meta .rating { color:var(--accent); font-weight:700; }
+  .addr { font-size:13px; color:var(--muted); margin-top:6px; line-height:1.5; }
+  .tags { margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; }
+  .tag { font-size:12px; background:var(--accent2); color:var(--accent); padding:2px 10px; border-radius:999px; }
+  .reason { margin-top:10px; background:#fffaf5; border-left:3px solid var(--accent); padding:8px 10px; font-size:14px; line-height:1.6; border-radius:0 8px 8px 0; }
+  .reason small { display:block; color:var(--muted); font-size:11px; margin-top:2px; }
+  .photos { display:flex; gap:8px; margin-top:10px; overflow-x:auto; }
+  .photos img { width:140px; height:100px; object-fit:cover; border-radius:10px; flex:none; background:#f3e9de; }
+  .links { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .links a { font-size:13px; text-decoration:none; padding:7px 12px; border-radius:999px; border:1px solid var(--border); color:var(--text); background:#fff; }
+  .links a:active { background:var(--accent2); }
+  .comments, .xhs { margin-top:12px; border-top:1px dashed var(--border); padding-top:10px; }
+  .xhs-summary { background:#fff5f5; border-left:3px solid #e03131; padding:8px 10px; font-size:14px; line-height:1.6; border-radius:0 8px 8px 0; }
+  .xhs-summary small { display:block; color:var(--muted); font-size:11px; margin-top:2px; }
+  .note { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid #faf0e6; }
+  .note img { width:64px; height:64px; object-fit:cover; border-radius:8px; flex:none; background:#f3e9de; }
+  .note h3 { font-size:15px; margin:0 0 4px; }
+  .note h3 a { color:var(--text); text-decoration:none; }
+  .note p { font-size:13px; color:var(--muted); line-height:1.55; margin:0 0 4px; }
+  .note .nmeta { font-size:12px; color:var(--muted); }
+  .comment { font-size:14px; line-height:1.6; padding:6px 0; border-bottom:1px solid #faf0e6; }
+  .comment .who { color:var(--muted); font-size:12px; }
+  .stars { color:#f59f00; letter-spacing:1px; }
+  .cform { display:grid; gap:8px; margin-top:10px; }
+  .cform textarea { min-height:64px; resize:vertical; }
+  .star-pick span { font-size:22px; cursor:pointer; color:#ddd; }
+  .star-pick span.on { color:#f59f00; }
+  .empty { color:var(--muted); font-size:14px; padding:8px 0; }
+  footer { max-width:720px; margin:0 auto; padding:0 16px 32px; color:var(--muted); font-size:12px; line-height:1.7; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🍜 附近美食推荐</h1>
+  <div class="sub" id="sourceLabel">正在连接服务器…</div>
+</header>
+<main>
+  <section class="panel">
+    <div class="row">
+      <button id="locateBtn">📍 定位找附近</button>
+      <input type="text" id="cityInput" placeholder="或输入城市/商圈，如：杭州西湖">
+      <button class="secondary" id="cityBtn">按城市搜</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input type="text" id="keywordInput" placeholder="想吃什么？如：火锅（可空）">
+    </div>
+    <div class="chips" id="cuisineChips"></div>
+    <div class="label">范围</div>
+    <div class="chips" id="radiusChips" style="margin-top:0"></div>
+    <div class="row" style="margin-top:12px">
+      <label style="font-size:14px">人均预算
+        <select id="budgetSel">
+          <option value="0">不限</option>
+          <option value="50">¥50 以内</option>
+          <option value="100">¥100 以内</option>
+          <option value="150">¥150 以内</option>
+          <option value="200">¥200 以内</option>
+        </select>
+      </label>
+      <label style="font-size:14px">排序
+        <select id="sortSel">
+          <option value="score">综合推荐</option>
+          <option value="rating">评分高</option>
+          <option value="distance">距离近</option>
+          <option value="cost">人均低</option>
+        </select>
+      </label>
+    </div>
+    <div class="sub" id="budgetNote" style="margin-top:6px"></div>
+  </section>
+
+  <section id="seedSection" hidden>
+    <h2 style="font-size:18px;margin:14px 0 4px">⭐ 精选推荐</h2>
+    <div class="sub" style="margin-bottom:10px">由 Muse 搜索美团/大众点评/小红书公开页面后人工整理，注明来源与整理日期，不是实时数据。</div>
+    <div id="seedList"></div>
+  </section>
+
+  <div id="status">点「定位找附近」，或输入城市/商圈开始找吃的。</div>
+  <section id="results"></section>
+</main>
+<footer>
+  推荐理由是本站根据评分、距离、人均、特色菜等真实字段用固定规则生成的，不是用户评价原文。
+  评论为本站用户发表；大众点评/美团/小红书的真实评价请点每家店下方的外链查看（只跳转，本站不抓取对方内容）。
+</footer>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const state = {
+  lat: null, lng: null, city: '',
+  cuisine: '', radius: 3000, pois: [], searched: false,
+  xhsConfigured: false,
+};
+const CUISINES = ['火锅', '烧烤', '日料', '粤菜', '川菜', '咖啡', '甜品', '小吃'];
+const RADII = [[1000, '1km'], [3000, '3km'], [5000, '5km']];
+
+/* 冷启动友好：免费容器闲置会休眠，首次请求可能失败/超时，自动重试并提示唤醒中 */
+async function fetchWithRetry(url, options) {
+  const delays = [2000, 3000, 5000, 8000, 10000, 10000];
+  let lastErr;
+  for (let attempt = 0; attempt <= delays.length; attempt++) {
+    try {
+      const res = await fetch(url, options);
+      if ([502, 503, 504].includes(res.status) && attempt < delays.length) {
+        throw new Error('waking');
+      }
+      return res;
+    } catch (e) {
+      lastErr = e;
+      if (attempt >= delays.length) break;
+      setStatus(`服务器唤醒中…（免费容器冷启动，正在自动重试 ${attempt + 1}/${delays.length}，请稍等）`);
+      await new Promise((r) => setTimeout(r, delays[attempt]));
+    }
+  }
+  throw lastErr;
+}
+function setStatus(msg, isError) {
+  const el = $('status');
+  el.textContent = msg;
+  el.className = isError ? 'error' : '';
+}
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/* chips */
+function buildChips() {
+  const c = $('cuisineChips');
+  CUISINES.forEach((name) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = name;
+    b.onclick = () => {
+      state.cuisine = state.cuisine === name ? '' : name;
+      $('keywordInput').value = state.cuisine;
+      [...c.children].forEach((el) => el.classList.toggle('on', el.textContent === state.cuisine));
+      if (state.searched) doSearch();
+    };
+    c.appendChild(b);
+  });
+  const r = $('radiusChips');
+  RADII.forEach(([val, label]) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (val === state.radius ? ' on' : '');
+    b.textContent = label;
+    b.onclick = () => {
+      state.radius = val;
+      [...r.children].forEach((el) => el.classList.toggle('on', el.textContent === label));
+      if (state.searched && state.lat != null) doSearch();
+    };
+    r.appendChild(b);
+  });
+}
+
+/* 外部评价跳转：只拼各平台公开搜索 URL，不抓取内容 */
+function externalLinks(poi) {
+  const q = encodeURIComponent([poi.city, poi.name].filter(Boolean).join(' '));
+  const nameOnly = encodeURIComponent(poi.name);
+  return [
+    ['去大众点评看评价', `https://www.dianping.com/ai-search?keyword=${q}`],
+    ['去美团看', `https://www.meituan.com/s/${nameOnly}`],
+    ['去小红书搜', `https://www.xiaohongshu.com/search_result?keyword=${q}&source=web_explore_feed`],
+  ];
+}
+
+function fmtDistance(d) {
+  if (d == null) return '';
+  return d < 1000 ? `${d} 米` : `${(d / 1000).toFixed(1)} 公里`;
+}
+
+async function doSearch() {
+  const keyword = $('keywordInput').value.trim();
+  const params = new URLSearchParams({ radius: String(state.radius), keyword });
+  if (state.lat != null) {
+    params.set('lat', state.lat);
+    params.set('lng', state.lng);
+  } else if (state.city) {
+    params.set('city', state.city);
+  } else {
+    setStatus('请先定位，或输入城市/商圈再搜索。', true);
+    return;
+  }
+  setStatus('正在找附近好吃的…');
+  try {
+    const res = await fetchWithRetry('/api/search?' + params);
+    const data = await res.json();
+    if (!res.ok) {
+      setStatus(data.error || '搜索失败，请稍后再试', true);
+      $('results').innerHTML = '';
+      return;
+    }
+    state.pois = data.pois || [];
+    state.searched = true;
+    render();
+    loadCommentCounts();
+  } catch (e) {
+    setStatus('连接服务器失败（可能正在冷启动），请稍等十几秒再点一次。', true);
+  }
+}
+
+function sortedFiltered() {
+  let list = [...state.pois];
+  const budget = Number($('budgetSel').value);
+  const hasCost = list.some((p) => p.cost != null);
+  $('budgetNote').textContent = budget && !hasCost
+    ? '当前数据源没有人均价格，预算筛选暂不生效。'
+    : budget
+      ? '已隐藏人均超预算的店；没有人均数据的店仍会显示。'
+      : '';
+  if (budget && hasCost) list = list.filter((p) => p.cost == null || p.cost <= budget);
+  const sort = $('sortSel').value;
+  const score = (p) =>
+    (p.rating != null ? p.rating * 20 : 60) -
+    (p.distance != null ? p.distance / 150 : 10) -
+    (p.cost != null ? p.cost / 15 : 0);
+  if (sort === 'rating') list.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+  else if (sort === 'distance') list.sort((a, b) => (a.distance ?? 1e9) - (b.distance ?? 1e9));
+  else if (sort === 'cost') list.sort((a, b) => (a.cost ?? 1e9) - (b.cost ?? 1e9));
+  else list.sort((a, b) => score(b) - score(a));
+  return list;
+}
+
+function render() {
+  const list = sortedFiltered();
+  const box = $('results');
+  if (!list.length) {
+    setStatus(state.pois.length
+      ? '按当前筛选没有符合的店，试试放宽预算或换个菜系。'
+      : '这个范围内没找到餐饮店，试试扩大范围（5km）或换个关键词。');
+    box.innerHTML = '';
+    return;
+  }
+  setStatus(`找到 ${list.length} 家店（点开每家可看/写本站评论，外链可看大众点评/美团/小红书真实评价）`);
+  box.innerHTML = list.map((p) => `
+    <article class="card" data-poi="${esc(p.id)}">
+      <h2>${esc(p.name)}</h2>
+      <div class="meta">
+        ${p.type ? `<span>${esc(p.type)}</span>` : ''}
+        ${p.rating != null ? `<span class="rating">★ ${p.rating}</span>` : ''}
+        ${p.cost != null ? `<span>人均 ¥${p.cost}</span>` : ''}
+        ${p.distance != null ? `<span>📍 ${fmtDistance(p.distance)}</span>` : ''}
+        ${p.tel ? `<span>☎ ${esc(p.tel)}</span>` : ''}
+      </div>
+      ${p.address ? `<div class="addr">${esc([p.city, p.district, p.address].filter(Boolean).join(' '))}</div>` : ''}
+      ${p.openingHours ? `<div class="addr">营业时间：${esc(p.openingHours)}</div>` : ''}
+      ${p.tags && p.tags.length ? `<div class="tags">${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+      ${p.photos && p.photos.length ? `<div class="photos">${p.photos.map((u) => `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" alt="">`).join('')}</div>` : ''}
+      <div class="reason">推荐理由：${esc(p.reason)}<small>根据评分/距离/人均/特色菜等字段按固定规则生成，不是用户评价原文</small></div>
+      <div class="links">
+        ${externalLinks(p).map(([label, href]) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`).join('')}
+        <a href="#" class="toggle-comments" data-id="${esc(p.id)}">本站评论 <span class="ccount"></span></a>
+        ${state.xhsConfigured ? `<a href="#" class="toggle-xhs" data-shop="${esc(p.name)}" data-city="${esc(p.city || state.city || '')}">📕 小红书口碑</a>` : ''}
+      </div>
+      <div class="xhs" hidden></div>
+      <div class="comments" hidden></div>
+    </article>`).join('');
+  box.querySelectorAll('.toggle-comments').forEach((a) => {
+    a.onclick = (e) => { e.preventDefault(); toggleComments(a); };
+  });
+  box.querySelectorAll('.toggle-xhs').forEach((a) => {
+    a.onclick = (e) => { e.preventDefault(); toggleXhs(a); };
+  });
+}
+
+/* 本站评论 */
+async function loadCommentCounts() {
+  if (!state.pois.length) return;
+  try {
+    const ids = state.pois.map((p) => p.id).join(',');
+    const res = await fetchWithRetry('/api/comments/counts?poiIds=' + encodeURIComponent(ids));
+    const data = await res.json();
+    document.querySelectorAll('.card').forEach((card) => {
+      const info = data.counts && data.counts[card.dataset.poi];
+      const el = card.querySelector('.ccount');
+      if (el && info) el.textContent = info.count ? `(${info.count} 条${info.avg ? '，均分 ' + info.avg : ''})` : '(暂无)';
+    });
+  } catch { /* 评论计数失败不影响主列表 */ }
+}
+
+async function toggleComments(link) {
+  const card = link.closest('.card');
+  const box = card.querySelector('.comments');
+  if (!box.hidden) { box.hidden = true; return; }
+  box.hidden = false;
+  const poiId = link.dataset.id;
+  box.innerHTML = '<div class="empty">加载评论中…</div>';
+  try {
+    const res = await fetchWithRetry('/api/comments?poiId=' + encodeURIComponent(poiId));
+    const data = await res.json();
+    renderComments(box, poiId, data.comments || []);
+  } catch {
+    box.innerHTML = '<div class="empty">评论加载失败，请稍后再试。</div>';
+  }
+}
+
+function renderComments(box, poiId, comments) {
+  // 服务端已对昵称/文本做 XSS 转义，这里可直接拼入
+  const listHtml = comments.length
+    ? comments.map((c) => `
+      <div class="comment">
+        <span class="stars">${'★'.repeat(c.stars)}${'☆'.repeat(5 - c.stars)}</span>
+        <span class="who">${c.nickname} · ${new Date(c.createdAt).toLocaleString('zh-CN')}</span>
+        <div>${c.text}</div>
+      </div>`).join('')
+    : '<div class="empty">还没有本站评论，来写第一条吧。</div>';
+  box.innerHTML = listHtml + `
+    <form class="cform">
+      <div class="star-pick" data-stars="5">${[1,2,3,4,5].map((i) => `<span data-i="${i}" class="on">★</span>`).join('')}</div>
+      <input type="text" name="nickname" maxlength="20" placeholder="昵称（可空，默认匿名食客）">
+      <textarea name="text" maxlength="500" placeholder="这家怎么样？口味、服务、排队情况…（最多 500 字）" required></textarea>
+      <button type="submit">发表评论</button>
+      <div class="empty form-msg"></div>
+    </form>`;
+  const pick = box.querySelector('.star-pick');
+  pick.querySelectorAll('span').forEach((s) => {
+    s.onclick = () => {
+      pick.dataset.stars = s.dataset.i;
+      pick.querySelectorAll('span').forEach((x) => x.classList.toggle('on', Number(x.dataset.i) <= Number(s.dataset.i)));
+    };
+  });
+  box.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const msg = form.querySelector('.form-msg');
+    const payload = {
+      poiId,
+      nickname: form.nickname.value.trim(),
+      text: form.text.value.trim(),
+      stars: Number(pick.dataset.stars),
+    };
+    if (!payload.text) { msg.textContent = '评论内容不能为空'; return; }
+    form.querySelector('button').disabled = true;
+    try {
+      const res = await fetchWithRetry('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) { msg.textContent = data.error || '发表失败'; return; }
+      const listRes = await fetchWithRetry('/api/comments?poiId=' + encodeURIComponent(poiId));
+      const listData = await listRes.json();
+      renderComments(box, poiId, listData.comments || []);
+      loadCommentCounts();
+    } catch {
+      msg.textContent = '发表失败（服务器可能在冷启动），请稍后再试';
+    } finally {
+      const btn = form.querySelector('button');
+      if (btn) btn.disabled = false;
+    }
+  };
+}
+
+/* 小红书口碑：只在用户点开某家店时才请求（付费接口，服务端有缓存+日预算） */
+async function toggleXhs(link) {
+  const card = link.closest('.card');
+  const box = card.querySelector('.xhs');
+  if (!box.hidden) { box.hidden = true; return; }
+  box.hidden = false;
+  if (box.dataset.loaded) return;
+  box.innerHTML = '<div class="empty">正在查小红书笔记…</div>';
+  const params = new URLSearchParams({ shop: link.dataset.shop, city: link.dataset.city || '' });
+  try {
+    const res = await fetchWithRetry('/api/xhs?' + params);
+    const data = await res.json();
+    if (data.status === 'not_configured') {
+      box.innerHTML = '<div class="empty">小红书数据未配置（服务端未设置 XHS_API_KEY），可点「去小红书搜」外链直接看。</div>';
+      return;
+    }
+    if (data.status === 'budget_exceeded') {
+      box.innerHTML = `<div class="empty">${esc(data.message || '今日小红书数据预算已用完，明天再来；也可点「去小红书搜」外链直接看。')}</div>`;
+      return;
+    }
+    if (!res.ok || data.status === 'error' || data.status === 'rate_limited') {
+      box.innerHTML = `<div class="empty">${esc(data.error || '小红书数据暂时不可用，可点「去小红书搜」外链直接看。')}</div>`;
+      return;
+    }
+    box.dataset.loaded = '1';
+    const notes = data.notes || [];
+    if (!notes.length) {
+      box.innerHTML = '<div class="empty">小红书上没搜到这家店的相关笔记，可点「去小红书搜」外链再确认。</div>';
+      return;
+    }
+    const fetched = data.fetchedAt ? new Date(data.fetchedAt).toLocaleString('zh-CN') : '';
+    box.innerHTML = `
+      <div class="xhs-summary">📕 小红书口碑摘要：${esc(data.summary ? data.summary.text : '')}
+        <small>摘要由本站根据笔记数/点赞/收藏/关键词命中按固定规则生成；数据来源：${esc(data.providerLabel || '第三方数据服务')}，抓取时间：${esc(fetched)}${data.cached ? '（缓存）' : ''}。以下为摘录，点标题看原笔记。</small>
+      </div>
+      ${notes.map((n) => `
+        <div class="note">
+          ${n.cover ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(n.cover)}" alt="">` : ''}
+          <div>
+            <h3>${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a>` : esc(n.title)}</h3>
+            ${n.excerpt ? `<p>${esc(n.excerpt)}</p>` : ''}
+            <div class="nmeta">${n.author ? esc(n.author) + ' · ' : ''}${n.likes != null ? '♥ ' + n.likes + ' ' : ''}${n.collects != null ? '★收藏 ' + n.collects + ' ' : ''}${n.comments != null ? '💬 ' + n.comments : ''}</div>
+          </div>
+        </div>`).join('')}`;
+  } catch {
+    box.innerHTML = '<div class="empty">小红书数据加载失败（服务器可能在冷启动），请稍后再点一次，或用「去小红书搜」外链。</div>';
+  }
+}
+
+/* 入口事件 */
+$('locateBtn').onclick = () => {
+  if (!navigator.geolocation) {
+    setStatus('这个浏览器不支持定位，请改用输入城市/商圈搜索。', true);
+    return;
+  }
+  setStatus('正在定位…（请允许浏览器获取位置）');
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      state.lat = pos.coords.latitude;
+      state.lng = pos.coords.longitude;
+      state.city = '';
+      doSearch();
+    },
+    (err) => {
+      const tips = {
+        1: '定位被拒绝了。请在浏览器设置里允许定位，或改用输入城市/商圈搜索。',
+        2: '暂时拿不到位置，请稍后再试，或改用输入城市/商圈搜索。',
+        3: '定位超时，请再试一次，或改用输入城市/商圈搜索。',
+      };
+      setStatus(tips[err.code] || '定位失败，请改用输入城市/商圈搜索。', true);
+    },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+  );
+};
+$('cityBtn').onclick = () => {
+  const city = $('cityInput').value.trim();
+  if (!city) { setStatus('请先输入城市或商圈，如：杭州西湖', true); return; }
+  state.city = city;
+  state.lat = null; state.lng = null;
+  doSearch();
+};
+$('cityInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('cityBtn').click(); });
+$('keywordInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && state.searched) doSearch(); });
+$('budgetSel').onchange = () => { if (state.searched) render(); };
+$('sortSel').onchange = () => { if (state.searched) render(); };
+
+/* 精选推荐种子数据：为空时不显示区块 */
+async function loadSeed() {
+  try {
+    const res = await fetchWithRetry('/api/seed');
+    const data = await res.json();
+    const seed = data.seed || [];
+    if (!seed.length) return;
+    $('seedSection').hidden = false;
+    $('seedList').innerHTML = seed.map((s) => `
+      <article class="card">
+        <h2>${esc(s.name)}</h2>
+        <div class="meta">
+          ${s.cuisine ? `<span>${esc(s.cuisine)}</span>` : ''}
+          ${s.cost != null ? `<span>人均约 ¥${s.cost}</span>` : ''}
+          <span>${esc([s.city, s.district].filter(Boolean).join(' '))}</span>
+        </div>
+        ${s.reason ? `<div class="reason">推荐理由：${esc(s.reason)}</div>` : ''}
+        ${(s.excerpts || []).map((e) => `<div class="comment">“${esc(e.text)}”${e.source ? ` <span class="who">—— ${esc(e.source)}</span>` : ''}</div>`).join('')}
+        <div class="addr">来源：${esc(s.sourcePlatform || '公开页面整理')}${s.curatedAt ? ` · 整理于 ${esc(s.curatedAt)}` : ''}${s.sourceUrl ? ` · <a href="${esc(s.sourceUrl)}" target="_blank" rel="noopener noreferrer">查看来源</a>` : ''}</div>
+        <div class="links">
+          ${externalLinks({ name: s.name, city: s.city }).map(([label, href]) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`).join('')}
+        </div>
+      </article>`).join('');
+  } catch { /* 精选加载失败不影响主功能 */ }
+}
+
+buildChips();
+loadSeed();
+fetchWithRetry('/api/meta')
+  .then((r) => r.json())
+  .then((d) => {
+    $('sourceLabel').textContent = d.sourceLabel + (d.xhsConfigured ? '；点开店卡可看小红书口碑' : '');
+    state.xhsConfigured = !!d.xhsConfigured;
+    if (state.searched) render();
+  })
+  .catch(() => { $('sourceLabel').textContent = '服务器唤醒中，请稍等片刻再操作…'; });
+</script>
+</body>
+</html>

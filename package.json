@@ -1,0 +1,1 @@
+{"description":"附近美食推荐：高德周边搜索（有 AMAP_KEY 时）/ OpenStreetMap 真实 POI（无 key 时）+ 本站评论 + 大众点评/美团/小红书搜索外链。零依赖 Node.js。","engines":{"node":">=18"},"license":"MIT","main":"server.js","name":"nearby-food","scripts":{"start":"node server.js","test":"node test.js"},"version":"1.0.0"}
